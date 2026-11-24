@@ -43,7 +43,7 @@ a{color:inherit}
 .panel-head .mark{width:34px;height:34px;flex:none}
 .panel-head b{font-family:"Gowun Batang",serif;color:var(--gold-100);font-size:1.02rem}
 .panel-head small{color:#B99A8E;font-size:.84rem;margin-left:auto}
-.fields{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.fields{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
 .fields label{display:block;font-size:.8rem;color:var(--gold-400);margin-bottom:6px;letter-spacing:.02em}
 .fields input{
   width:100%;padding:11px 12px;font-size:.95rem;
@@ -64,6 +64,24 @@ a{color:inherit}
 .hint{color:#B99A8E;font-size:.84rem;line-height:1.7;margin-left:auto;text-align:right}
 @media (max-width:860px){ .fields{grid-template-columns:1fr 1fr} .hint{margin-left:0;text-align:left;width:100%} }
 @media (max-width:520px){ .fields{grid-template-columns:1fr} }
+
+/* ══════════ 메일 문구 (인쇄 시 숨김) ══════════ */
+.mailpanel{background:var(--wine-900);border-bottom:1px solid rgba(244,222,180,.2);padding:18px 20px}
+.mailpanel .panel-in{max-width:980px;margin:0 auto}
+.mail-row{margin-top:14px}
+.mail-lab{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.mail-lab label{font-size:.8rem;color:var(--gold-400);letter-spacing:.02em}
+.mail-lab .btn{min-height:32px;padding:0 14px;font-size:.82rem;margin-left:auto}
+.mail-lab .ok{font-size:.8rem;color:#9FD9A8;opacity:0;transition:opacity .2s}
+.mail-lab .ok.on{opacity:1}
+.mailpanel textarea{
+  width:100%;padding:11px 12px;font-size:.92rem;line-height:1.75;
+  background:rgba(255,255,255,.96);border:1px solid rgba(244,222,180,.3);border-radius:4px;
+  font-family:inherit;color:var(--ink);resize:vertical;
+}
+.mailpanel textarea:focus{outline:none;border-color:var(--gold-200);box-shadow:0 0 0 3px rgba(201,161,90,.25)}
+#mailSubject{min-height:46px}
+#mailBody{min-height:300px}
 
 /* ══════════ A4 문서 ══════════ */
 .doc{padding:30px 16px 60px}
@@ -200,7 +218,7 @@ table.price td.pr i{font-family:"Noto Sans KR",sans-serif;font-style:normal;font
 @media print{
   @page{ size:A4; margin:0 }
   html,body{background:#fff}
-  .panel,.doc-guide{display:none !important}
+  .panel,.mailpanel,.doc-guide{display:none !important}
   .doc{padding:0}
   .sheet{
     width:auto;min-height:auto;margin:0;box-shadow:none;
@@ -249,6 +267,10 @@ table.price td.pr i{font-family:"Noto Sans KR",sans-serif;font-style:normal;font
         <label for="docno">문서번호</label>
         <input type="text" id="docno" />
       </div>
+      <div>
+        <label for="coupon">상담쿠폰 장수</label>
+        <input type="number" id="coupon" value="20" min="0" step="10" autocomplete="off" />
+      </div>
     </div>
 
     <div class="acts">
@@ -259,6 +281,35 @@ table.price td.pr i{font-family:"Noto Sans KR",sans-serif;font-style:normal;font
         PDF는 인쇄창에서 <b>대상을 “PDF로 저장”</b>으로 바꾸고 저장하세요.<br />
         여백 “없음”, 배경 그래픽 “켬”으로 두시면 그대로 나옵니다.
       </p>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ 메일 문구 ══════════ -->
+<div class="mailpanel">
+  <div class="panel-in">
+    <div class="panel-head">
+      <b>메일 문구</b>
+      <small>복사 버튼을 누르고 네이버 메일에 붙여넣으세요</small>
+    </div>
+
+    <div class="mail-row">
+      <div class="mail-lab">
+        <label for="mailSubject">메일 제목</label>
+        <span class="ok" id="okSubj">복사했습니다</span>
+        <button type="button" class="btn btn-line" id="cpSubj">제목 복사</button>
+      </div>
+      <textarea id="mailSubject" rows="1" spellcheck="false"></textarea>
+    </div>
+
+    <div class="mail-row">
+      <div class="mail-lab">
+        <label for="mailBody">메일 본문</label>
+        <span class="ok" id="okBody">복사했습니다</span>
+        <button type="button" class="btn btn-line" id="btnReset">문구 되돌리기</button>
+        <button type="button" class="btn btn-gold" id="cpBody">본문 복사</button>
+      </div>
+      <textarea id="mailBody" rows="20" spellcheck="false"></textarea>
     </div>
   </div>
 </div>
@@ -502,7 +553,7 @@ table.price td.pr i{font-family:"Noto Sans KR",sans-serif;font-style:normal;font
       <li>충남대학교</li><li>강원대학교</li><li>한국과학기술원</li><li>서울시립대학교</li><li>국민대학교</li><li>광운대학교</li>
       <li>단국대학교</li><li>명지대학교</li><li>가천대학교</li><li>경기대학교</li><li>상명대학교</li><li>순천향대학교</li>
       <li>호서대학교</li><li>청운대학교</li><li>한밭대학교</li><li>성신여자대학교</li><li>서일대학교</li><li>인하공업전문대학</li>
-      <li>국립한국교통대학교</li><li>한국외국어대학교</li><li>청송사과축제</li><li>그 외 기업 · 기관 다수</li>
+      <li>국립한국교통대학교</li><li>서울외대</li><li>청송사과축제</li><li>그 외 기업 · 기관 다수</li>
     </ul>
 
     <h2 class="sec"><span class="n">8</span>업체 정보 및 문의</h2>
@@ -581,6 +632,133 @@ table.price td.pr i{font-family:"Noto Sans KR",sans-serif;font-style:normal;font
     });
 
     document.title = school + " 제안서 | 신세계사주타로";
+    renderMail();
+  }
+
+  /* ---------- 메일 문구 ---------- */
+  var mailDirty = false;
+
+  function ymdUnderscore(){
+    var d = new Date();
+    return d.getFullYear() + "_" +
+           String(d.getMonth() + 1).padStart(2, "0") + "_" +
+           String(d.getDate()).padStart(2, "0");
+  }
+
+  /* 받침 유무에 따라 와 / 과 */
+  function wagwa(word){
+    if(!word) return "와";
+    var c = word.charCodeAt(word.length - 1);
+    if(c < 0xAC00 || c > 0xD7A3) return "와";
+    return ((c - 0xAC00) % 28) !== 0 ? "과" : "와";
+  }
+
+  function mailParts(){
+    var school = ($("school").value || "").trim() || "OO대학교";
+    var ev     = ($("event").value || "").trim();
+    var cnt    = parseInt($("coupon").value, 10);
+    if(isNaN(cnt) || cnt < 0) cnt = 0;
+
+    var evTxt   = ev ? (school + " " + ev) : (school + " 축제");
+    var subject = ymdUnderscore() + "_" + school +
+                  (ev ? " " + ev : " 축제") +
+                  " 제안서 및 상담쿠폰 지원 안내";
+
+    var body = [
+      "안녕하세요.",
+      "",
+      "신세계사주타로입니다.",
+      "",
+      "",
+      evTxt + wagwa(evTxt) + " 관련하여",
+      "",
+      "리플렛과 제안서를 함께 송부드립니다.",
+      "",
+      "",
+      "저희 신세계사주타로는 24년간 30만 건 이상의 상담 경험을 바탕으로",
+      "",
+      "오랜 시간 축적된 통찰력과 진정성을 갖춘 전문 상담을 제공해왔습니다.",
+      "",
+      "",
+      "20년 이상 실전 경력을 갖춘 상담가들로 구성되어 있으며,",
+      "",
+      "각 지역에서 개인 철학관을 운영하며 검증된 경험과 신뢰를 쌓아온 전문가들이 함께하고 있습니다.",
+      "",
+      "",
+      "타로·사주·역학은 물론 다양한 상담 기법과 스타일을 바탕으로,",
+      "",
+      "학생들의 고민과 니즈에 맞춘 맞춤형 상담 프로그램을 운영하고 있습니다.",
+      "",
+      "",
+      "따뜻하게 이야기를 들어주는 공감형 상담부터",
+      "",
+      "현실적이고 명확한 방향을 제시하는 상담까지,",
+      "",
+      "학생 개개인의 상황에 맞춰 편안하고 즐겁게 참여할 수 있도록 진행하고 있습니다.",
+      "",
+      "",
+      "아울러 이번 " + evTxt + "에 조금이나마 도움이 되고자",
+      "",
+      "별도의 서비스 지원도 함께 준비하였습니다.",
+      "",
+      "[1만원 상당의 신세계사주타로 상담쿠폰 " + cnt + "장],",
+      "",
+      "총 " + cnt + "만원 상당을 축제 운영 및 이벤트용으로 무상 제공해드리고자 합니다.",
+      "",
+      "",
+      "해당 쿠폰은 축제 기간 중 학생 대상 이벤트, 경품, 참여 프로그램 등",
+      "",
+      "학교 측의 운영 계획에 맞춰 자유롭게 활용하실 수 있습니다.",
+      "",
+      "",
+      "단순히 상담 부스를 운영하는 것을 넘어,",
+      "",
+      "학생들이 축제를 통해 재미있는 경험과 함께 자신의 고민을 편안하게 이야기하고",
+      "",
+      "좋은 추억을 남길 수 있는 시간이 될 수 있도록 정성껏 준비하겠습니다.",
+      "",
+      "",
+      "첨부드린 리플렛과 제안서를 검토해주시고,",
+      "",
+      "긍정적인 협의가 이루어질 수 있기를 바랍니다.",
+      "",
+      "감사합니다.",
+      "",
+      "",
+      "신세계사주타로 대표 김일용 드림",
+      "",
+      "010-4020-3923"
+    ].join("\n");
+
+    return { subject: subject, body: body };
+  }
+
+  function renderMail(force){
+    var m = mailParts();
+    $("mailSubject").value = m.subject;
+    if(force || !mailDirty) $("mailBody").value = m.body;
+  }
+
+  function flash(id){
+    var el = $(id);
+    el.classList.add("on");
+    setTimeout(function(){ el.classList.remove("on"); }, 1400);
+  }
+
+  function copyFrom(areaId, okId){
+    var ta = $(areaId);
+    var txt = ta.value;
+    function fallback(){
+      ta.focus(); ta.select();
+      try { document.execCommand("copy"); flash(okId); }
+      catch(e){ alert("자동 복사가 안 됩니다. 글상자 안을 전체 선택해서 직접 복사해 주세요."); }
+      window.getSelection().removeAllRanges();
+    }
+    if(navigator.clipboard && window.isSecureContext){
+      navigator.clipboard.writeText(txt).then(function(){ flash(okId); }, fallback);
+    } else {
+      fallback();
+    }
   }
 
   /* ---------- 파일명 ---------- */
@@ -598,9 +776,14 @@ table.price td.pr i{font-family:"Noto Sans KR",sans-serif;font-style:normal;font
   $("oDate2").textContent = today();
   render();
 
-  ["school","event","schedule","docno"].forEach(function(id){
+  ["school","event","schedule","docno","coupon"].forEach(function(id){
     $(id).addEventListener("input", render);
   });
+
+  $("mailBody").addEventListener("input", function(){ mailDirty = true; });
+  $("btnReset").addEventListener("click", function(){ mailDirty = false; renderMail(true); });
+  $("cpSubj").addEventListener("click", function(){ copyFrom("mailSubject","okSubj"); });
+  $("cpBody").addEventListener("click", function(){ copyFrom("mailBody","okBody"); });
 
   /* ---------- 버튼 ---------- */
   $("btnNext").addEventListener("click", function(){
