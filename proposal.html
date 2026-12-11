@@ -70,9 +70,13 @@ a{color:inherit}
 .mailpanel .panel-in{max-width:980px;margin:0 auto}
 .mail-row{margin-top:14px}
 .mail-lab{display:flex;align-items:center;gap:10px;margin-bottom:6px}
-.mail-lab label{font-size:.8rem;color:var(--gold-400);letter-spacing:.02em}
-.mail-lab .btn{min-height:32px;padding:0 14px;font-size:.82rem;margin-left:auto}
+.mail-lab label{font-size:.8rem;color:var(--gold-400);letter-spacing:.02em;flex:none}
+.mail-lab .btn{min-height:32px;padding:0 14px;font-size:.82rem}
 .mail-lab .ok{font-size:.8rem;color:#9FD9A8;opacity:0;transition:opacity .2s}
+.mail-lab .save-msg{font-size:.8rem;color:#D6BBAE;margin-left:auto}
+.mail-lab .save-msg a{color:var(--gold-200);text-decoration:underline}
+.mail-lab .save-msg.err{color:#F0A9A9}
+.mail-lab .btn + .btn{margin-left:0}
 .mail-lab .ok.on{opacity:1}
 .mailpanel textarea{
   width:100%;padding:11px 12px;font-size:.92rem;line-height:1.75;
@@ -297,6 +301,8 @@ table.price td.pr i{font-family:"Noto Sans KR",sans-serif;font-style:normal;font
       <div class="mail-lab">
         <label for="mailSubject">메일 제목</label>
         <span class="ok" id="okSubj">복사했습니다</span>
+        <span class="save-msg" id="saveMsg"></span>
+        <button type="button" class="btn btn-gold" id="btnSave">저장</button>
         <button type="button" class="btn btn-line" id="cpSubj">제목 복사</button>
       </div>
       <textarea id="mailSubject" rows="1" spellcheck="false"></textarea>
@@ -584,12 +590,25 @@ table.price td.pr i{font-family:"Noto Sans KR",sans-serif;font-style:normal;font
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script>
 (function(){
   "use strict";
 
   var $ = function(id){ return document.getElementById(id); };
   var KEY = "sinsegye_proposal_no";
+
+  /* 예약 폼과 같은 Apps Script 웹앱 주소 */
+  var ENDPOINT = "https://script.google.com/macros/s/AKfycbxErEbKN91YmuohH3Bc0IfTl_nJdnVrU68ysjJ0Nj6WlSUhbr5a7KdHTEuJ95gIp4MpjA/exec";
+  var TOKEN    = "sinsegye-proposal";
+
+  function post(payload){
+    return fetch(ENDPOINT, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify(payload)
+    }).then(function(r){ return r.json(); });
+  }
 
   /* ---------- 문서번호 ---------- */
   function loadNo(){
@@ -834,6 +853,87 @@ table.price td.pr i{font-family:"Noto Sans KR",sans-serif;font-style:normal;font
     }
     step();
   });
+
+  /* ---------- 저장 (기록 + PDF를 드라이브에) ---------- */
+  function msg(text, isErr){
+    var el = $("saveMsg");
+    el.innerHTML = text;
+    el.className = "save-msg" + (isErr ? " err" : "");
+  }
+
+  function sheetsToPdf(){
+    var sheets = Array.prototype.slice.call(document.querySelectorAll(".sheet"));
+    var pdf = new window.jspdf.jsPDF({ unit: "mm", format: "a4", compress: true });
+    var i = 0;
+
+    function step(){
+      if (i >= sheets.length){
+        var uri = pdf.output("datauristring");
+        return Promise.resolve(uri.slice(uri.indexOf(",") + 1));
+      }
+      return html2canvas(sheets[i], { scale: 2, backgroundColor: "#ffffff", useCORS: true })
+        .then(function(canvas){
+          var img = canvas.toDataURL("image/jpeg", 0.92);
+          if (i > 0) pdf.addPage();
+          pdf.addImage(img, "JPEG", 0, 0, 210, 297);
+          i++;
+          return step();
+        });
+    }
+    return step();
+  }
+
+  $("btnSave").addEventListener("click", function(){
+    var btn = this, label = btn.textContent;
+    var school = ($("school").value || "").trim();
+    if(!school){ msg("학교명을 먼저 입력해 주세요.", true); $("school").focus(); return; }
+    if (typeof html2canvas === "undefined" || !window.jspdf){
+      msg("PDF 변환 기능을 불러오지 못했습니다.", true); return;
+    }
+
+    btn.disabled = true;
+    btn.textContent = "저장 중…";
+    msg("제안서를 PDF로 만드는 중…");
+
+    sheetsToPdf()
+      .then(function(b64){
+        msg("드라이브에 올리는 중…");
+        return post({
+          kind:   "proposal",
+          token:  TOKEN,
+          school: school,
+          event:  ($("event").value || "").trim(),
+          schedule: ($("schedule").value || "").trim(),
+          coupon: ($("coupon").value || "").trim(),
+          noText: ($("docno").value || "").trim(),
+          pdf:    b64
+        });
+      })
+      .then(function(res){
+        if(!res || !res.success) throw new Error((res && res.message) || "저장 실패");
+        if(res.nextNoText){ $("docno").value = res.nextNoText; render(); }
+        if(res.nextNo){ saveNo(res.nextNo); }
+        msg("저장했습니다. " + (res.url ? '<a href="' + res.url + '" target="_blank" rel="noopener">드라이브에서 열기</a>' : ""));
+      })
+      .catch(function(){
+        msg("저장에 실패했습니다. 인터넷 연결을 확인하고 다시 눌러 주세요.", true);
+      })
+      .then(function(){
+        btn.disabled = false;
+        btn.textContent = label;
+      });
+  });
+
+  /* ---------- 서버에서 다음 문서번호 받아오기 ---------- */
+  post({ kind: "nextno", token: TOKEN })
+    .then(function(res){
+      if(res && res.success && res.nextNoText){
+        $("docno").value = res.nextNoText;
+        if(res.nextNo) saveNo(res.nextNo);
+        render();
+      }
+    })
+    .catch(function(){ /* 연결 안 되면 브라우저에 저장된 번호를 그대로 씁니다 */ });
 
   /* 학교명 칸에 바로 커서 */
   $("school").focus();
